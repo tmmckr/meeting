@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Nur ihr zwei dürft lesen und schreiben.
+    // Hier dieselben beiden UIDs eintragen wie in js/config.js.
+    function istMitglied() {
+      return request.auth != null && request.auth.uid in [
+        '5zDzbxaaLVU5YJXSEh59STgcpjf1',
+        'GOdEIALasNNJXTWlQKtgS63dcmu1'
+      ];
+    }
+
+    match /{sammlung}/{id} {
+      allow read, write: if istMitglied()
+        && sammlung in ['events', 'trips', 'tripItems', 'ledgers', 'expenses', 'settings'];
+    }
+  }
+}
